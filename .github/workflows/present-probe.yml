@@ -1,0 +1,22 @@
+name: D3D9 diagnostic probe
+on:
+  push:
+    branches: ['fix/d3d9-frame-synchronization']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile probe
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          cl /nologo /EHsc /std:c++17 diagnostics\d3d9_present_probe.cpp /Fe:d3d9_present_probe.exe /link d3d9.lib user32.lib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d3d9-present-probe-x64
+          path: d3d9_present_probe.exe
+          if-no-files-found: error
