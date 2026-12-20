@@ -1,3 +1,4 @@
+#include "../util/util_present_diagnostic.h"
 #include <algorithm>
 
 #include "dxvk_device.h"
@@ -80,6 +81,7 @@ namespace dxvk {
 
 
   VkResult Presenter::acquireNextImage(PresenterSync& sync, Rc<DxvkImage>& image) {
+    PresentDiagnosticScope diagnostic("acquire_image");
     std::unique_lock lock(m_surfaceMutex);
 
     // Don't acquire more than one image at a time
@@ -634,6 +636,7 @@ namespace dxvk {
 
 
   VkResult Presenter::recreateSwapChain() {
+    PresentDiagnosticScope diagnostic("recreate_swapchain_attempt");
     VkResult vr;
 
     if (m_swapchain)
@@ -2092,8 +2095,12 @@ namespace dxvk {
     if (!sync.fenceSignaled)
       return;
 
-    VkResult vr = m_vkd->vkWaitForFences(m_vkd->device(),
-      1, &sync.fence, VK_TRUE, ~0ull);
+    VkResult vr;
+    {
+      PresentDiagnosticScope diagnostic("wsi_fence_wait");
+      vr = m_vkd->vkWaitForFences(m_vkd->device(),
+        1, &sync.fence, VK_TRUE, ~0ull);
+    }
 
     if (vr)
       Logger::err(str::format("Presenter: Failed to wait for WSI fence: ", vr));
