@@ -1,3 +1,4 @@
+#include "../util/util_present_diagnostic.h"
 #include "d3d9_swapchain.h"
 #include "d3d9_surface.h"
 #include "d3d9_monitor.h"
@@ -1139,6 +1140,7 @@ namespace dxvk {
 
 
   void D3D9SwapChainEx::SyncFrameLatency() {
+    PresentDiagnosticScope diagnostic("d3d9_frame_latency");
     // Wait for the sync event so that we respect the maximum frame latency
     m_wctx->frameLatencySignal->wait(m_wctx->frameId - GetActualFrameLatency());
   }
